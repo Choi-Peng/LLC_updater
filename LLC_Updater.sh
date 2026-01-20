@@ -75,7 +75,7 @@ check_path() {
     if [ ! -d "$zh_path" ]
     then
         echo "未找到中文资源。"
-        read -p "是否安装中文资源？(Y/n)" choice
+        read -p "是否安装中文资源？(Y/n): " choice
         choice=${choice:-Y}
         case "$choice" in
             y|Y )
@@ -123,7 +123,7 @@ get_current_version() {
 
 get_latest_version() {
     text=$(curl -s -L -I -o /dev/null -w "%{url_effective}" "$text_link")
-    echo $text
+    # echo $text
     lat_version=$(basename "$text")
     echo "最新版本: $lat_version"
 }
@@ -131,7 +131,7 @@ get_latest_version() {
 compare_versions() {
     if [ "$lat_version" != "$cur_version" ]
     then
-        echo "有新版本需要安装, 是否安装新版本？(Y/n)" choice
+        read -p "有新版本需要安装, 是否安装新版本？(Y/n)" choice
         choice=${choice:-Y}
         case "$choice" in
             y|Y )
@@ -159,7 +159,7 @@ install_resource() {
     download_link="${text/tag/download}/$resource"
     if ! [ -f "$resource" ]
     then
-        curl -LJO "$download_link"
+        curl -LJO "$download_link" --progress-bar
         if [ $? -ne 0 ]; then
             echo "下载失败。"
             exit_script
@@ -167,7 +167,7 @@ install_resource() {
     fi
 
     echo "正在解压..."
-    7z x "$resource" -o"$root_path" -aoa
+    7z x "$resource" -o"$root_path" -aoa >/dev/null
     rm "$resource"
     echo "资源安装完成。"
 }
@@ -178,13 +178,13 @@ install_font() {
         echo "未找到字体，开始安装字体..."
         font="LLCCN-Font.7z"
         echo "正在下载字体..."
-        curl -LJO "$font_link"
+        curl -LJO "$font_link" --progress-bar
         if [ $? -ne 0 ]; then
             echo "下载失败。"
             exit_script
         fi
         echo "正在解压..."
-        7z x "$font" -o"$root_path" -aoa
+        7z x "$font" -o"$root_path" -aoa >/dev/null
         rm "$font"
         echo "字体安装完成。"
     fi
